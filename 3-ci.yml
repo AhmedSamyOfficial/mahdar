@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test the add-on
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the test suite
+        run: python3 tools/test_addon.py
+
+      - name: Build the package
+        run: python3 tools/build_addon.py
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahdar-nvda-addon
+          path: dist/*.nvda-addon
+          if-no-files-found: error
